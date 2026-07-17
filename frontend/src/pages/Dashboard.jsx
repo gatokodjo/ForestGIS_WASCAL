@@ -23,6 +23,8 @@ export default function Dashboard() {
         gps_accuracy: ""
     });
 
+    const [geometry, setGeometry] = useState(null);
+
     function refreshForests() {
 
         setRefresh(prev => !prev);
@@ -63,6 +65,10 @@ export default function Dashboard() {
 
                         setGpsLocation={setGpsLocation}
 
+                        geometry={geometry}
+
+                        setGeometry={setGeometry}
+
                         refresh={refresh}
 
                     />
@@ -78,6 +84,8 @@ export default function Dashboard() {
                         selectedForest={selectedForest}
 
                         polygon={polygon}
+
+                        geometry={geometry}
 
                         gpsLocation={gpsLocation}
 

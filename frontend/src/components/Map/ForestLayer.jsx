@@ -2,21 +2,39 @@ import { GeoJSON, useMap } from "react-leaflet";
 import { useEffect, useRef, useState } from "react";
 import { getForests } from "../../services/forestService";
 
-export default function ForestLayer({ onSelect }) {
+export default function ForestLayer({
+
+    refresh,
+
+    selectedForest,
+
+    onSelect
+
+}) {
 
     const [geojson, setGeojson] = useState(null);
 
     const geoJsonRef = useRef(null);
 
+    const layerMap = useRef({});
+
     const map = useMap();
 
+    /*************************************************
+     * LOAD FORESTS
+     *************************************************/
+
     useEffect(() => {
+
         loadForests();
-    }, []);
+
+    }, [refresh]);
 
     async function loadForests() {
 
         try {
+
+            layerMap.current = {};
 
             const res = await getForests();
 
@@ -31,6 +49,10 @@ export default function ForestLayer({ onSelect }) {
         }
 
     }
+
+    /*************************************************
+     * STYLE
+     *************************************************/
 
     function getStyle(feature) {
 
@@ -63,7 +85,7 @@ export default function ForestLayer({ onSelect }) {
 
         return {
 
-            color: color,
+            color,
 
             fillColor: color,
 
@@ -77,6 +99,10 @@ export default function ForestLayer({ onSelect }) {
 
     }
 
+    /*************************************************
+     * HOVER EFFECTS
+     *************************************************/
+
     function highlightFeature(e) {
 
         const layer = e.target;
@@ -87,7 +113,7 @@ export default function ForestLayer({ onSelect }) {
 
             color: "#FFD700",
 
-            fillOpacity: 0.7
+            fillOpacity: 0.70
 
         });
 
@@ -105,13 +131,21 @@ export default function ForestLayer({ onSelect }) {
 
     }
 
+    /*************************************************
+     * CLICK ON MAP
+     *************************************************/
+
     function zoomToFeature(layer, feature) {
 
         map.fitBounds(layer.getBounds(), {
 
-            padding: [40, 40]
+            padding: [40, 40],
+
+            animate: true
 
         });
+
+        layer.openPopup();
 
         if (onSelect) {
 
@@ -120,6 +154,52 @@ export default function ForestLayer({ onSelect }) {
         }
 
     }
+
+    /*************************************************
+     * TABLE → MAP SYNCHRONIZATION
+     *************************************************/
+
+    useEffect(() => {
+
+        if (!selectedForest) return;
+
+        const id = selectedForest.properties?.id;
+
+        const layer = layerMap.current[id];
+
+        if (!layer) return;
+
+        map.fitBounds(layer.getBounds(), {
+
+            padding: [50, 50],
+
+            animate: true
+
+        });
+
+        layer.setStyle({
+
+            color: "#FFD700",
+
+            weight: 5,
+
+            fillOpacity: 0.75
+
+        });
+
+        layer.openPopup();
+
+        setTimeout(() => {
+
+            if (geoJsonRef.current) {
+
+                geoJsonRef.current.resetStyle(layer);
+
+            }
+
+        }, 2000);
+
+    }, [selectedForest, map]);
 
     if (!geojson) return null;
 
@@ -135,9 +215,11 @@ export default function ForestLayer({ onSelect }) {
 
             onEachFeature={(feature, layer) => {
 
+                layerMap.current[feature.properties.id] = layer;
+
                 layer.bindPopup(`
 
-                    <div style="min-width:220px">
+                    <div style="min-width:230px">
 
                         <h3>${feature.properties.name}</h3>
 

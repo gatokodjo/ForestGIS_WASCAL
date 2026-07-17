@@ -22,6 +22,10 @@ export default function ForestTable({
 
     const [search, setSearch] = useState("");
 
+
+
+
+
     /*************************************************
      * LOAD FORESTS
      *************************************************/
@@ -139,6 +143,28 @@ export default function ForestTable({
                 Forest Database
 
             </h2>
+
+
+            {/* Display total and filtered counts */}
+
+
+            <p>
+
+                Total Forests: <b>{forests.length}</b>
+
+            </p>
+
+            <p>
+
+                Filtered: <b>{filtered.length}</b>
+
+            </p>
+
+            {/* ===============================
+
+                SEARCH
+
+            ================================ */} 
 
             <input
 
@@ -286,7 +312,7 @@ export default function ForestTable({
 
                                 >
 
-                                    View
+                                    Edit
 
                                 </button>
 

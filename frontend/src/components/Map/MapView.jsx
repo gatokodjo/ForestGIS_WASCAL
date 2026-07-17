@@ -26,8 +26,6 @@ export default function MapView({
 
     setPolygon,
 
-    gpsLocation,
-
     setGpsLocation,
 
     refresh
@@ -48,13 +46,15 @@ export default function MapView({
             }}
         >
 
-            {/* Zoom */}
+            {/* ==========================================
+                ZOOM CONTROL
+            =========================================== */}
 
             <ZoomControl position="topright" />
 
-            {/* ===============================
+            {/* ==========================================
                 BASE MAPS
-            ================================ */}
+            =========================================== */}
 
             <LayersControl position="topright">
 
@@ -71,16 +71,16 @@ export default function MapView({
 
                     <TileLayer
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                        attribution="© OpenStreetMap"
+                        attribution="© OpenStreetMap contributors"
                     />
 
                 </BaseLayer>
 
             </LayersControl>
 
-            {/* ===============================
+            {/* ==========================================
                 LABELS
-            ================================ */}
+            =========================================== */}
 
             <TileLayer
                 url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
@@ -88,15 +88,15 @@ export default function MapView({
                 pane="overlayPane"
             />
 
-            {/* ===============================
-                SCALE
-            ================================ */}
+            {/* ==========================================
+                SCALE BAR
+            =========================================== */}
 
             <ScaleControl position="bottomleft" />
 
-            {/* ===============================
-                FOREST LAYER
-            ================================ */}
+            {/* ==========================================
+                FOREST POLYGONS
+            =========================================== */}
 
             <ForestLayer
 
@@ -108,9 +108,9 @@ export default function MapView({
 
             />
 
-            {/* ===============================
-                DRAW / EDIT POLYGONS
-            ================================ */}
+            {/* ==========================================
+                DRAW / EDIT FORESTS
+            =========================================== */}
 
             <DrawControls
 
@@ -120,15 +120,14 @@ export default function MapView({
 
             />
 
-            {/* ===============================
+            {/* ==========================================
                 GPS LOCATION
-            ================================ */}
+            =========================================== */}
 
             <LocateButton
-            
-                gpsLocation={gpsLocation}
 
                 setGpsLocation={setGpsLocation}
+
             />
 
         </MapContainer>

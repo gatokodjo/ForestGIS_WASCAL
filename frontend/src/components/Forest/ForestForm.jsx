@@ -60,6 +60,8 @@ export default function ForestForm({
 
         recommendation: "",
 
+        geometry: null,
+
         photos: []
 
     };
@@ -71,6 +73,14 @@ export default function ForestForm({
     const [errors, setErrors] = useState({});
 
     const [message, setMessage] = useState("");
+
+    const payload = {
+
+        ...forest,
+
+        geometry: forest.geometry
+
+    };
 
     /************************************************
      * EDIT MODE
@@ -181,6 +191,23 @@ export default function ForestForm({
         }));
 
     }, [gpsLocation]);
+
+
+    useEffect(() => {
+
+        if (!polygon) return;
+
+        setForest(prev => ({
+
+            ...prev,
+
+            geometry: polygon
+
+        }));
+
+    }, [polygon]);
+
+
 
     /************************************************
      * HANDLE INPUT
