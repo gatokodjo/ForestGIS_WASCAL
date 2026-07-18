@@ -102,9 +102,9 @@ export default function MapView({
 
             <ForestLayer
 
-                /*forests={forests}
+                forests={forests}
 
-                filters={filters}*/
+                filters={filters}
 
                 selectedForest={selectedForest}
 

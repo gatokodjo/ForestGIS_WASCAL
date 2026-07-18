@@ -3,16 +3,10 @@ import { useState, useEffect } from "react";
 import { getForests } from "../services/forestService";
 
 import DashboardLayout from "../layouts/DashboardLayout";
-
 import MapView from "../components/Map/MapView";
-
 import ForestForm from "../components/Forest/ForestForm";
-
 import ForestTable from "../components/Forest/ForestTable";
-
 import ForestFilter from "../components/Forest/ForestFilter";
-
-import ForestDetails from "../components/Forest/ForestDetails";
 
 export default function Dashboard() {
 
@@ -35,11 +29,8 @@ export default function Dashboard() {
     const [gpsLocation, setGpsLocation] = useState({
 
         latitude: "",
-
         longitude: "",
-
         altitude: "",
-
         gps_accuracy: ""
 
     });
@@ -61,9 +52,7 @@ export default function Dashboard() {
      ******************************************/
 
     const [forestTypes, setForestTypes] = useState([]);
-
     const [regions, setRegions] = useState([]);
-
     const [prefectures, setPrefectures] = useState([]);
 
     /******************************************
@@ -73,11 +62,8 @@ export default function Dashboard() {
     const [filters, setFilters] = useState({
 
         forest_type: "",
-
         region: "",
-
         prefecture: "",
-
         search: ""
 
     });
@@ -98,50 +84,54 @@ export default function Dashboard() {
 
             const res = await getForests();
 
-            const features = res.data.features || [];
+            console.log("========== API RESPONSE ==========");
+            console.log(res.data);
+
+            const features = res.data?.features || [];
+
+            console.log("========== FEATURES ==========");
+            console.log(features);
+
+            console.log("========== FEATURES JSON ==========");
+            console.log(JSON.stringify(features, null, 2));
+
+            if (features.length > 0) {
+
+                console.log("========== FIRST FEATURE ==========");
+                console.log(features[0]);
+
+                console.log("========== FIRST GEOMETRY ==========");
+                console.log(features[0].geometry);
+
+                console.log("========== FIRST PROPERTIES ==========");
+                console.log(features[0].properties);
+
+            }
 
             setForests(features);
 
             setForestTypes(
-
                 [...new Set(
-
                     features
-
                         .map(f => f.properties?.forest_type)
-
                         .filter(Boolean)
-
                 )].sort()
-
             );
 
             setRegions(
-
                 [...new Set(
-
                     features
-
                         .map(f => f.properties?.region)
-
                         .filter(Boolean)
-
                 )].sort()
-
             );
 
             setPrefectures(
-
                 [...new Set(
-
                     features
-
                         .map(f => f.properties?.prefecture)
-
                         .filter(Boolean)
-
                 )].sort()
-
             );
 
         }
@@ -153,6 +143,17 @@ export default function Dashboard() {
         }
 
     }
+
+    /******************************************
+     * DEBUG STATE
+     ******************************************/
+
+    useEffect(() => {
+
+        console.log("========== REACT STATE ==========");
+        console.log("forests:", forests);
+
+    }, [forests]);
 
     /******************************************
      * REFRESH DATABASE
@@ -174,88 +175,49 @@ export default function Dashboard() {
 
             <div className="content">
 
-                {/* ======================================
-                    LEFT PANEL
-                ======================================= */}
-
                 <div className="left-panel">
 
                     <ForestFilter
-
                         forests={forests}
-
                         filters={filters}
-
                         setFilters={setFilters}
-
                         forestTypes={forestTypes}
-
                         regions={regions}
-
                         prefectures={prefectures}
-
                     />
 
                     <ForestTable
-
                         forests={forests}
-
                         filters={filters}
-
                         onSelect={setSelectedForest}
-
                         onDeleted={refreshForests}
-
                     />
 
                 </div>
-
-                {/* ======================================
-                    MAP
-                ======================================= */}
 
                 <div className="map-panel">
 
                     <MapView
-
                         forests={forests}
-
                         filters={filters}
-
                         selectedForest={selectedForest}
-
                         onSelectForest={setSelectedForest}
-
                         polygon={polygon}
-
                         setPolygon={setPolygon}
-
                         setGpsLocation={setGpsLocation}
-
                     />
 
                 </div>
 
-                {/* ======================================
-                    RIGHT PANEL
-                ======================================= */}
-
                 <div className="right-panel">
 
                     <ForestForm
-
                         token={localStorage.getItem("token")}
-
                         selectedForest={selectedForest}
-
                         polygon={polygon}
-
                         gpsLocation={gpsLocation}
-
                         onSaved={refreshForests}
-
                         onCancel={() => setSelectedForest(null)}
-
                     />
 
                 </div>
