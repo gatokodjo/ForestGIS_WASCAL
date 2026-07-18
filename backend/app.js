@@ -1,26 +1,18 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
-const fs = require("fs");
 
 const app = express();
-
-// =====================================
-// Ensure uploads directory exists
-// =====================================
-
-const uploadDir = path.join(__dirname, "uploads");
-
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-}
 
 // =====================================
 // Middleware
 // =====================================
 
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: [
+        "http://localhost:5173",
+        "http://localhost:5174"
+    ],
     credentials: true
 }));
 
@@ -30,10 +22,10 @@ app.use(express.json());
 // Static folders
 // =====================================
 
-// Serve uploaded images
-app.use("/uploads", express.static(uploadDir));
+// Uploaded images
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Optional public folder
+// Public folder (optional)
 app.use(express.static(path.join(__dirname, "../public")));
 
 // =====================================
@@ -44,7 +36,6 @@ app.use("/auth", require("./routes/auth"));
 
 app.use("/forests", require("./routes/forests"));
 
-// Upload API
 app.use("/upload", require("./routes/upload"));
 
 // =====================================
@@ -62,7 +53,7 @@ app.get("/", (req, res) => {
 });
 
 // =====================================
-// 404
+// 404 Handler
 // =====================================
 
 app.use((req, res) => {

@@ -1,10 +1,10 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import PublicMap from "./pages/PublicMap";
 
-function App() {
+export default function App() {
 
     return (
 
@@ -12,11 +12,13 @@ function App() {
 
             <Routes>
 
+                {/* Temporary: Dashboard is the home page */}
+
                 <Route
 
                     path="/"
 
-                    element={<PublicMap />}
+                    element={<Navigate to="/dashboard" replace />}
 
                 />
 
@@ -36,6 +38,16 @@ function App() {
 
                 />
 
+                {/* Public map remains available */}
+
+                <Route
+
+                    path="/public"
+
+                    element={<PublicMap />}
+
+                />
+
             </Routes>
 
         </BrowserRouter>
@@ -43,5 +55,3 @@ function App() {
     );
 
 }
-
-export default App;

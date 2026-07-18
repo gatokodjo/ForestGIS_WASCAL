@@ -1,6 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useMap } from "react-leaflet";
-import L from "leaflet";
 
 import "@geoman-io/leaflet-geoman-free";
 import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
@@ -8,28 +7,30 @@ import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
 export default function DrawControls({
 
     polygon,
-
     setPolygon
 
 }) {
 
     const map = useMap();
 
-    const featureGroup = useRef(null);
-
-    const currentLayer = useRef(null);
-
     useEffect(() => {
 
         if (!map) return;
 
-        if (!featureGroup.current) {
+        console.log("Leaflet map:", map);
+        console.log("Geoman:", map.pm);
 
-            featureGroup.current = new L.FeatureGroup();
+        if (!map.pm) {
 
-            map.addLayer(featureGroup.current);
+            console.error("❌ Geoman failed to load.");
+
+            return;
 
         }
+
+        /******************************************
+         * DRAW CONTROLS
+         ******************************************/
 
         map.pm.addControls({
 
@@ -60,164 +61,34 @@ export default function DrawControls({
         });
 
         /******************************************
-         * DRAW
+         * CREATE POLYGON
          ******************************************/
 
-        const handleCreate = (e) => {
+        function handleCreate(e) {
 
-            /* Remove previous polygon */
+            const geometry = e.layer.toGeoJSON().geometry;
 
-            featureGroup.current.clearLayers();
+            console.log("Polygon created:", geometry);
 
-            currentLayer.current = e.layer;
+            setPolygon(geometry);
 
-            featureGroup.current.addLayer(currentLayer.current);
-
-            /* Enable editing immediately */
-
-            currentLayer.current.pm.enable({
-
-                allowSelfIntersection: false
-
-            });
-
-            /* Return GeoJSON */
-
-            setPolygon(
-
-                currentLayer.current.toGeoJSON().geometry
-
-            );
-
-            /* Zoom to polygon */
-
-            map.fitBounds(
-
-                currentLayer.current.getBounds(),
-
-                {
-
-                    padding: [30, 30]
-
-                }
-
-            );
-
-        };
-
-        /******************************************
-         * EDIT
-         ******************************************/
-
-        const handleEdit = () => {
-
-            if (!currentLayer.current) return;
-
-            setPolygon(
-
-                currentLayer.current.toGeoJSON().geometry
-
-            );
-
-        };
-
-        /******************************************
-         * DELETE
-         ******************************************/
-
-        const handleRemove = () => {
-
-            featureGroup.current.clearLayers();
-
-            currentLayer.current = null;
-
-            setPolygon(null);
-
-        };
+        }
 
         map.on("pm:create", handleCreate);
-
-        map.on("pm:edit", handleEdit);
-
-        map.on("pm:remove", handleRemove);
 
         return () => {
 
             map.off("pm:create", handleCreate);
 
-            map.off("pm:edit", handleEdit);
+            if (map.pm) {
 
-            map.off("pm:remove", handleRemove);
-
-            if (featureGroup.current) {
-
-                featureGroup.current.clearLayers();
-
-                map.removeLayer(featureGroup.current);
+                map.pm.removeControls();
 
             }
 
         };
 
-    }, [map, setPolygon]);
-
-    /******************************************
-     * DISPLAY EXISTING POLYGON
-     ******************************************/
-
-    useEffect(() => {
-
-        if (!map) return;
-
-        if (!featureGroup.current) return;
-
-        featureGroup.current.clearLayers();
-
-        currentLayer.current = null;
-
-        if (!polygon) return;
-
-        const geoLayer = L.geoJSON(
-
-            {
-
-                type: "Feature",
-
-                geometry: polygon
-
-            },
-
-            {
-
-                style: {
-
-                    color: "#00AA00",
-
-                    weight: 3,
-
-                    fillOpacity: 0.35
-
-                }
-
-            }
-
-        );
-
-        geoLayer.eachLayer(layer => {
-
-            currentLayer.current = layer;
-
-            featureGroup.current.addLayer(layer);
-
-            layer.pm.enable({
-
-                allowSelfIntersection: false
-
-            });
-
-        });
-
-    }, [polygon, map]);
+    }, [map]);
 
     return null;
 

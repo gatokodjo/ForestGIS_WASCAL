@@ -102,9 +102,9 @@ export default function MapView({
 
             <ForestLayer
 
-                forests={forests}
+                /*forests={forests}
 
-                filters={filters}
+                filters={filters}*/
 
                 selectedForest={selectedForest}
 
@@ -116,23 +116,23 @@ export default function MapView({
                 DRAW / EDIT POLYGONS
             ========================================== */}
 
-            <DrawControls
+            {/*<DrawControls
 
                 polygon={polygon}
 
                 setPolygon={setPolygon}
 
-            />
+            />*/}
 
             {/* ==========================================
                 GPS LOCATION
             ========================================== */}
 
-            <LocateButton
+            {/*<LocateButton
 
                 setGpsLocation={setGpsLocation}
 
-            />
+            />*/}
 
         </MapContainer>
 

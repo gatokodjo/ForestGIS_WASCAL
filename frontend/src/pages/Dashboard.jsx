@@ -12,6 +12,8 @@ import ForestTable from "../components/Forest/ForestTable";
 
 import ForestFilter from "../components/Forest/ForestFilter";
 
+import ForestDetails from "../components/Forest/ForestDetails";
+
 export default function Dashboard() {
 
     /******************************************
