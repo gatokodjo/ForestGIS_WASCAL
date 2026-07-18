@@ -16,6 +16,10 @@ export default function ForestForm({
 
     polygon,
 
+    geometry,
+
+    gpsLocation,
+
     selectedForest,
 
     onSaved,
@@ -154,9 +158,17 @@ export default function ForestForm({
                     selectedForest.properties
                         ?.recommendation || "",
 
-                photos:
+                /*photos:
 
-                    selectedForest.properties?.photos || []
+                    selectedForest.properties?.photos || []*/
+
+                geometry:
+                    selectedForest.geometry || null,
+
+                photos:
+                    Array.isArray(selectedForest.properties?.photos)
+                        ? selectedForest.properties.photos
+                        : []
 
             });
 
@@ -195,17 +207,17 @@ export default function ForestForm({
 
     useEffect(() => {
 
-        if (!polygon) return;
+        if (!forest.geometry) return;
 
         setForest(prev => ({
 
             ...prev,
 
-            geometry: polygon
+            geometry: forest.geometry
 
         }));
 
-    }, [polygon]);
+    }, [forest.geometry]);
 
 
 
@@ -337,7 +349,11 @@ export default function ForestForm({
 
                 );
 
-                setMessage("Forest updated successfully.");
+                setMessage(
+
+                    `Forest "${forest.name}" updated successfully.`
+
+                );
 
             }
 
@@ -351,11 +367,17 @@ export default function ForestForm({
 
                 );
 
-                setMessage("Forest saved successfully.");
+                setMessage(
+
+                    `Forest "${forest.name}" saved successfully.`
+
+                );
 
             }
 
             clearForm();
+
+            setPolygon(null);
 
             if (onSaved)
 
@@ -675,7 +697,7 @@ export default function ForestForm({
 
                 <h3>
 
-                    GPS Coordinates
+                    📍 GPS Coordinates
 
                 </h3>
 
@@ -1013,7 +1035,7 @@ export default function ForestForm({
 
                 <h3>
 
-                    Forest Photos
+                    📷 Forest Photos
 
                 </h3>
 
@@ -1028,6 +1050,18 @@ export default function ForestForm({
                     vegetation, wildlife or landmarks.
 
                 </p>
+
+
+                <p>
+
+                    {forest.photos.length}
+
+                    {" "}
+
+                    image(s) uploaded
+
+                </p>
+
 
                 <ImageUploader
 
@@ -1099,7 +1133,13 @@ export default function ForestForm({
 
                             onClick={onCancel}
 
-                            disabled={loading}
+                            disabled={
+
+                                loading ||
+
+                                !forest.geometry
+
+                            }
 
                         >
 

@@ -1,10 +1,13 @@
+import "../../styles/popup.css";
+
 import { GeoJSON, useMap } from "react-leaflet";
-import { useEffect, useRef, useState } from "react";
-import { getForests } from "../../services/forestService";
+import { useEffect, useMemo, useRef } from "react";
 
 export default function ForestLayer({
 
-    refresh,
+    forests = [],
+
+    filters,
 
     selectedForest,
 
@@ -12,43 +15,79 @@ export default function ForestLayer({
 
 }) {
 
-    const [geojson, setGeojson] = useState(null);
+    const map = useMap();
 
     const geoJsonRef = useRef(null);
 
     const layerMap = useRef({});
 
-    const map = useMap();
-
     /*************************************************
-     * LOAD FORESTS
+     * FILTER FORESTS
      *************************************************/
 
-    useEffect(() => {
+    const filteredGeoJSON = useMemo(() => {
 
-        loadForests();
+        const features = forests.filter(feature => {
 
-    }, [refresh]);
+            const p = feature.properties;
 
-    async function loadForests() {
+            const search = (filters?.search || "").toLowerCase();
 
-        try {
+            const matchSearch =
 
-            layerMap.current = {};
+                search === "" ||
 
-            const res = await getForests();
+                p.name?.toLowerCase().includes(search) ||
 
-            setGeojson(res.data);
+                p.region?.toLowerCase().includes(search) ||
 
-        }
+                p.prefecture?.toLowerCase().includes(search) ||
 
-        catch (err) {
+                p.commune?.toLowerCase().includes(search) ||
 
-            console.error("Error loading forests:", err);
+                p.village?.toLowerCase().includes(search);
 
-        }
+            const matchType =
 
-    }
+                !filters?.forest_type ||
+
+                p.forest_type === filters.forest_type;
+
+            const matchRegion =
+
+                !filters?.region ||
+
+                p.region === filters.region;
+
+            const matchPrefecture =
+
+                !filters?.prefecture ||
+
+                p.prefecture === filters.prefecture;
+
+            return (
+
+                matchSearch &&
+
+                matchType &&
+
+                matchRegion &&
+
+                matchPrefecture
+
+            );
+
+        });
+
+        return {
+
+            type: "FeatureCollection",
+
+            features
+
+        };
+
+    }, [forests, filters]);
 
     /*************************************************
      * STYLE
@@ -56,51 +95,84 @@ export default function ForestLayer({
 
     function getStyle(feature) {
 
-        const type = feature.properties.forest_type;
-
-        let color = "#2E7D32";
-
-        switch (type) {
+        switch (feature.properties.forest_type) {
 
             case "Sacred Forest":
-                color = "#1B5E20";
-                break;
+
+                return {
+
+                    color: "#1B5E20",
+
+                    fillColor: "#1B5E20",
+
+                    weight: 2,
+
+                    fillOpacity: 0.45
+
+                };
 
             case "Classified Forest":
-                color = "#1565C0";
-                break;
+
+                return {
+
+                    color: "#1565C0",
+
+                    fillColor: "#1565C0",
+
+                    weight: 2,
+
+                    fillOpacity: 0.45
+
+                };
 
             case "National Park":
-                color = "#EF6C00";
-                break;
+
+                return {
+
+                    color: "#EF6C00",
+
+                    fillColor: "#EF6C00",
+
+                    weight: 2,
+
+                    fillOpacity: 0.45
+
+                };
 
             case "Community Forest":
-                color = "#6A1B9A";
-                break;
+
+                return {
+
+                    color: "#6A1B9A",
+
+                    fillColor: "#6A1B9A",
+
+                    weight: 2,
+
+                    fillOpacity: 0.45
+
+                };
 
             default:
-                color = "#2E7D32";
+
+                return {
+
+                    color: "#2E7D32",
+
+                    fillColor: "#2E7D32",
+
+                    weight: 2,
+
+                    fillOpacity: 0.45
+
+                };
 
         }
-
-        return {
-
-            color,
-
-            fillColor: color,
-
-            weight: 2,
-
-            opacity: 1,
-
-            fillOpacity: 0.45
-
-        };
 
     }
 
     /*************************************************
-     * HOVER EFFECTS
+     * HOVER
      *************************************************/
 
     function highlightFeature(e) {
@@ -132,50 +204,58 @@ export default function ForestLayer({
     }
 
     /*************************************************
-     * CLICK ON MAP
+     * MAP CLICK
      *************************************************/
 
     function zoomToFeature(layer, feature) {
 
-        map.fitBounds(layer.getBounds(), {
+        map.fitBounds(
 
-            padding: [40, 40],
+            layer.getBounds(),
 
-            animate: true
+            {
 
-        });
+                padding: [40, 40],
+
+                animate: true
+
+            }
+
+        );
 
         layer.openPopup();
 
-        if (onSelect) {
-
-            onSelect(feature);
-
-        }
+        onSelect?.(feature);
 
     }
 
     /*************************************************
-     * TABLE → MAP SYNCHRONIZATION
+     * TABLE → MAP
      *************************************************/
 
     useEffect(() => {
 
         if (!selectedForest) return;
 
-        const id = selectedForest.properties?.id;
+        const layer =
 
-        const layer = layerMap.current[id];
+            layerMap.current[selectedForest.properties.id];
 
         if (!layer) return;
 
-        map.fitBounds(layer.getBounds(), {
+        map.fitBounds(
 
-            padding: [50, 50],
+            layer.getBounds(),
 
-            animate: true
+            {
 
-        });
+                padding: [50, 50],
+
+                animate: true
+
+            }
+
+        );
 
         layer.setStyle({
 
@@ -191,17 +271,39 @@ export default function ForestLayer({
 
         setTimeout(() => {
 
-            if (geoJsonRef.current) {
-
-                geoJsonRef.current.resetStyle(layer);
-
-            }
+            geoJsonRef.current?.resetStyle(layer);
 
         }, 2000);
 
     }, [selectedForest, map]);
 
-    if (!geojson) return null;
+    /*************************************************
+     * AUTO ZOOM AFTER FILTERING
+     *************************************************/
+
+    useEffect(() => {
+
+        if (
+
+            filteredGeoJSON.features.length === 0 ||
+
+            !geoJsonRef.current
+
+        ) return;
+
+        const bounds = geoJsonRef.current.getBounds();
+
+        if (bounds.isValid()) {
+
+            map.fitBounds(bounds, {
+
+                padding: [30, 30]
+
+            });
+
+        }
+
+    }, [filteredGeoJSON, map]);
 
     return (
 
@@ -209,7 +311,9 @@ export default function ForestLayer({
 
             ref={geoJsonRef}
 
-            data={geojson}
+            key={JSON.stringify(filters)}
+
+            data={filteredGeoJSON}
 
             style={getStyle}
 
@@ -217,44 +321,81 @@ export default function ForestLayer({
 
                 layerMap.current[feature.properties.id] = layer;
 
+                const photos = feature.properties.photos || [];
+
+                const image =
+
+                    photos.length
+
+                        ? `http://localhost:3000${photos[0]}`
+
+                        : "https://via.placeholder.com/300x180?text=No+Image";
+
                 layer.bindPopup(`
 
-                    <div style="min-width:230px">
+                    <div class="forest-popup">
 
-                        <h3>${feature.properties.name}</h3>
+                        <img
+
+                            src="${image}"
+
+                            class="popup-image"
+
+                        />
+
+                        <h3>
+
+                            ${feature.properties.name}
+
+                        </h3>
 
                         <hr/>
 
-                        <b>Forest Type:</b>
-                        ${feature.properties.forest_type || "-"}<br/>
+                        <b>Forest Type</b><br/>
 
-                        <b>Region:</b>
-                        ${feature.properties.region || "-"}<br/>
+                        ${feature.properties.forest_type || "-"}<br/><br/>
 
-                        <b>Prefecture:</b>
-                        ${feature.properties.prefecture || "-"}<br/>
+                        <b>Region</b><br/>
 
-                        <b>Commune:</b>
-                        ${feature.properties.commune || "-"}<br/>
+                        ${feature.properties.region || "-"}<br/><br/>
 
-                        <b>Village:</b>
+                        <b>Village</b><br/>
+
                         ${feature.properties.village || "-"}<br/><br/>
 
-                        <b>Species</b><br/>
-                        ${feature.properties.species || "-"}<br/><br/>
+                        <button
 
-                        <b>Traditional Importance</b><br/>
-                        ${feature.properties.traditional_importance || "-"}<br/><br/>
+                            id="details-${feature.properties.id}"
 
-                        <b>Threats</b><br/>
-                        ${feature.properties.threats || "-"}<br/><br/>
+                            class="popup-btn"
 
-                        <b>Recommendation</b><br/>
-                        ${feature.properties.recommendation || "-"}
+                        >
+
+                            View Details
+
+                        </button>
 
                     </div>
 
                 `);
+
+                layer.on("popupopen", () => {
+
+                    const btn = document.getElementById(
+
+                        `details-${feature.properties.id}`
+
+                    );
+
+                    if (btn) {
+
+                        btn.onclick = () =>
+
+                            onSelect?.(feature);
+
+                    }
+
+                });
 
                 layer.on({
 

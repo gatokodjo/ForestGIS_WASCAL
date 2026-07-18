@@ -1,66 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 
-import {
-
-    getForests,
-
-    deleteForest
-
-} from "../../services/forestService";
+import { deleteForest } from "../../services/forestService";
 
 export default function ForestTable({
 
-    refresh,
+    forests = [],
 
-    onSelect
+    filters,
+
+    onSelect,
+
+    refresh
 
 }) {
-
-    const [forests, setForests] = useState([]);
-
-    const [loading, setLoading] = useState(true);
-
-    const [search, setSearch] = useState("");
-
-
-
-
-
-    /*************************************************
-     * LOAD FORESTS
-     *************************************************/
-
-    useEffect(() => {
-
-        loadForests();
-
-    }, [refresh]);
-
-    async function loadForests() {
-
-        try {
-
-            setLoading(true);
-
-            const res = await getForests();
-
-            setForests(res.data.features || []);
-
-        }
-
-        catch (err) {
-
-            console.error(err);
-
-        }
-
-        finally {
-
-            setLoading(false);
-
-        }
-
-    }
 
     /*************************************************
      * DELETE
@@ -86,7 +38,7 @@ export default function ForestTable({
 
             );
 
-            loadForests();
+            refresh?.();
 
         }
 
@@ -101,34 +53,64 @@ export default function ForestTable({
     }
 
     /*************************************************
-     * SEARCH
+     * FILTERS
      *************************************************/
 
     const filtered = useMemo(() => {
 
-        const q = search.toLowerCase();
+        return forests.filter(feature => {
 
-        return forests.filter(f => {
+            const p = feature.properties;
 
-            const p = f.properties;
+            const search = filters.search.toLowerCase();
+
+            const matchSearch =
+
+                search === "" ||
+
+                p.name?.toLowerCase().includes(search) ||
+
+                p.region?.toLowerCase().includes(search) ||
+
+                p.prefecture?.toLowerCase().includes(search) ||
+
+                p.commune?.toLowerCase().includes(search) ||
+
+                p.village?.toLowerCase().includes(search);
+
+            const matchType =
+
+                filters.forest_type === "" ||
+
+                p.forest_type === filters.forest_type;
+
+            const matchRegion =
+
+                filters.region === "" ||
+
+                p.region === filters.region;
+
+            const matchPrefecture =
+
+                filters.prefecture === "" ||
+
+                p.prefecture === filters.prefecture;
 
             return (
 
-                p.name?.toLowerCase().includes(q) ||
+                matchSearch &&
 
-                p.region?.toLowerCase().includes(q) ||
+                matchType &&
 
-                p.prefecture?.toLowerCase().includes(q) ||
+                matchRegion &&
 
-                p.commune?.toLowerCase().includes(q) ||
-
-                p.village?.toLowerCase().includes(q)
+                matchPrefecture
 
             );
 
         });
 
-    }, [search, forests]);
+    }, [forests, filters]);
 
     /*************************************************
      * UI
@@ -144,75 +126,49 @@ export default function ForestTable({
 
             </h2>
 
-
-            {/* Display total and filtered counts */}
-
-
-            <p>
-
-                Total Forests: <b>{forests.length}</b>
-
-            </p>
-
-            <p>
-
-                Filtered: <b>{filtered.length}</b>
-
-            </p>
-
-            {/* ===============================
-
-                SEARCH
-
-            ================================ */} 
-
-            <input
-
-                type="text"
-
-                placeholder="Search forest..."
-
-                value={search}
-
-                onChange={(e) =>
-
-                    setSearch(e.target.value)
-
-                }
+            <div
 
                 style={{
 
-                    width: "100%",
+                    background: "#f4f4f4",
 
                     padding: "10px",
 
-                    marginBottom: "15px"
+                    borderRadius: "8px",
+
+                    marginBottom: "15px",
+
+                    fontSize: "14px"
 
                 }}
 
-            />
+            >
+
+                <b>
+
+                    Showing {filtered.length}
+
+                </b>
+
+                {" "}of{" "}
+
+                <b>
+
+                    {forests.length}
+
+                </b>
+
+                {" "}forests
+
+            </div>
 
             {
 
-                loading && (
+                filtered.length === 0 && (
 
                     <p>
 
-                        Loading forests...
-
-                    </p>
-
-                )
-
-            }
-
-            {
-
-                !loading && filtered.length === 0 && (
-
-                    <p>
-
-                        No forests found.
+                        No forests match the current filters.
 
                     </p>
 
@@ -226,6 +182,14 @@ export default function ForestTable({
 
                     const p = feature.properties;
 
+                    const image =
+
+                        p.photos?.length
+
+                            ? `http://localhost:3000${p.photos[0]}`
+
+                            : null;
+
                     return (
 
                         <div
@@ -238,17 +202,47 @@ export default function ForestTable({
 
                                 border: "1px solid #ddd",
 
-                                borderRadius: "8px",
+                                borderRadius: "10px",
 
                                 padding: "12px",
 
-                                marginBottom: "12px",
+                                marginBottom: "15px",
 
                                 background: "#fff"
 
                             }}
 
                         >
+
+                            {
+
+                                image && (
+
+                                    <img
+
+                                        src={image}
+
+                                        alt={p.name}
+
+                                        style={{
+
+                                            width: "100%",
+
+                                            height: "150px",
+
+                                            objectFit: "cover",
+
+                                            borderRadius: "8px",
+
+                                            marginBottom: "10px"
+
+                                        }}
+
+                                    />
+
+                                )
+
+                            }
 
                             <h3>
 
@@ -258,9 +252,7 @@ export default function ForestTable({
 
                             <p>
 
-                                <b>Type:</b>
-
-                                {" "}
+                                <b>Type:</b>{" "}
 
                                 {p.forest_type}
 
@@ -268,9 +260,7 @@ export default function ForestTable({
 
                             <p>
 
-                                <b>Region:</b>
-
-                                {" "}
+                                <b>Region:</b>{" "}
 
                                 {p.region}
 
@@ -278,11 +268,17 @@ export default function ForestTable({
 
                             <p>
 
-                                <b>Prefecture:</b>
-
-                                {" "}
+                                <b>Prefecture:</b>{" "}
 
                                 {p.prefecture}
+
+                            </p>
+
+                            <p>
+
+                                <b>Village:</b>{" "}
+
+                                {p.village}
 
                             </p>
 
@@ -294,7 +290,7 @@ export default function ForestTable({
 
                                     gap: "10px",
 
-                                    marginTop: "10px"
+                                    marginTop: "15px"
 
                                 }}
 
@@ -312,7 +308,7 @@ export default function ForestTable({
 
                                 >
 
-                                    Edit
+                                    View / Edit
 
                                 </button>
 

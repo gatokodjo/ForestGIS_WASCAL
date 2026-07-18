@@ -18,6 +18,10 @@ const { BaseLayer } = LayersControl;
 
 export default function MapView({
 
+    forests,
+
+    filters,
+
     selectedForest,
 
     onSelectForest,
@@ -26,9 +30,7 @@ export default function MapView({
 
     setPolygon,
 
-    setGpsLocation,
-
-    refresh
+    setGpsLocation
 
 }) {
 
@@ -47,14 +49,14 @@ export default function MapView({
         >
 
             {/* ==========================================
-                ZOOM CONTROL
-            =========================================== */}
+                ZOOM
+            ========================================== */}
 
             <ZoomControl position="topright" />
 
             {/* ==========================================
                 BASE MAPS
-            =========================================== */}
+            ========================================== */}
 
             <LayersControl position="topright">
 
@@ -80,7 +82,7 @@ export default function MapView({
 
             {/* ==========================================
                 LABELS
-            =========================================== */}
+            ========================================== */}
 
             <TileLayer
                 url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
@@ -89,18 +91,20 @@ export default function MapView({
             />
 
             {/* ==========================================
-                SCALE BAR
-            =========================================== */}
+                SCALE
+            ========================================== */}
 
             <ScaleControl position="bottomleft" />
 
             {/* ==========================================
-                FOREST POLYGONS
-            =========================================== */}
+                FOREST LAYER
+            ========================================== */}
 
             <ForestLayer
 
-                refresh={refresh}
+                forests={forests}
+
+                filters={filters}
 
                 selectedForest={selectedForest}
 
@@ -109,8 +113,8 @@ export default function MapView({
             />
 
             {/* ==========================================
-                DRAW / EDIT FORESTS
-            =========================================== */}
+                DRAW / EDIT POLYGONS
+            ========================================== */}
 
             <DrawControls
 
@@ -122,7 +126,7 @@ export default function MapView({
 
             {/* ==========================================
                 GPS LOCATION
-            =========================================== */}
+            ========================================== */}
 
             <LocateButton
 

@@ -50,3 +50,79 @@ body{
     flex:1;
 
 }
+
+
+
+
+
+/* =====================================
+   FOREST FILTER
+===================================== */
+
+.forest-filter{
+
+    background:#ffffff;
+
+    border-radius:10px;
+
+    padding:18px;
+
+    margin-bottom:20px;
+
+    border:1px solid #dddddd;
+
+}
+
+.forest-filter h2{
+
+    margin-top:0;
+
+    margin-bottom:20px;
+
+    color:#1B5E20;
+
+}
+
+.filter-group{
+
+    display:flex;
+
+    flex-direction:column;
+
+    margin-bottom:15px;
+
+}
+
+.filter-group label{
+
+    font-weight:600;
+
+    margin-bottom:6px;
+
+    color:#444;
+
+}
+
+.filter-group select,
+
+.filter-group input{
+
+    padding:10px;
+
+    border:1px solid #cccccc;
+
+    border-radius:6px;
+
+    font-size:14px;
+
+    outline:none;
+
+}
+
+.filter-group select:focus,
+
+.filter-group input:focus{
+
+    border-color:#2E7D32;
+
+}
