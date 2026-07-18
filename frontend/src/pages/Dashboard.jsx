@@ -61,8 +61,6 @@ export default function Dashboard() {
 
                         setPolygon={setPolygon}
 
-                        gpsLocation={gpsLocation}
-
                         setGpsLocation={setGpsLocation}
 
                         geometry={geometry}
